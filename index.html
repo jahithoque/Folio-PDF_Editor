@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#faf9ff">
+    <meta name="description" content="Organize and edit PDFs privately in your browser.">
+    <link rel="icon" type="image/svg+xml" href="./src/folio.svg">
+    <title>Folio — PDF Editor</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" data-icon="folio"></span>
+        <span>folio<span class="brand-period">.</span></span>
+      </div>
+      <span class="brand-divider"></span>
+      <span class="app-label">PDF Editor</span>
+      <div class="top-actions">
+        <button class="button" id="import-button" type="button"><span data-icon="upload"></span><span>Import PDF</span></button>
+        <button class="button primary" id="export-button" type="button" disabled><span data-icon="download"></span><span>Export PDF</span></button>
+      </div>
+    </header>
+
+    <div class="app">
+      <div class="document-bar">
+        <label class="document-title">
+          <span data-icon="file"></span>
+          <input id="document-name" aria-label="Output document name" value="Untitled document" maxlength="160">
+        </label>
+        <div class="tools" id="tools" role="group" aria-label="Editing tools"></div>
+        <div class="history">
+          <button type="button" class="icon-button" id="undo" title="Undo (Ctrl/⌘ + Z)" aria-label="Undo" data-icon="undo" disabled></button>
+          <button type="button" class="icon-button" id="redo" title="Redo (Ctrl/⌘ + Shift + Z)" aria-label="Redo" data-icon="redo" disabled></button>
+        </div>
+      </div>
+
+      <main class="editor">
+        <aside class="pages-panel" aria-label="Document pages">
+          <div class="panel-heading">
+            <h2>Pages <span class="count" id="page-count">0</span></h2>
+            <button type="button" class="icon-button small outlined" id="add-page" title="Add blank page" aria-label="Add blank page" data-icon="plus"></button>
+          </div>
+          <div class="page-list" id="page-list" aria-label="Page order"></div>
+          <div class="pages-footer">
+            <button type="button" class="button sidebar-button" id="add-pdf"><span data-icon="plus"></span>Add from PDF</button>
+          </div>
+        </aside>
+
+        <section class="workspace" aria-label="Page workspace">
+          <div class="work-surface" id="work-surface">
+            <div class="welcome" id="welcome">
+              <div class="hero-art" aria-hidden="true">
+                <svg viewBox="0 0 176 124" fill="none">
+                  <circle cx="88" cy="62" r="48" fill="#f1ecff"/>
+                  <path d="M24 49v14m-7-7h14m120 18v14m-7-7h14" stroke="#b29af3" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M38 95h6m89-66h6" stroke="#c8b6fa" stroke-width="2" stroke-linecap="round"/>
+                  <rect x="52" y="17" width="65" height="89" rx="9" transform="rotate(-13 52 17)" fill="#e4d8ff" stroke="#b89af8" stroke-width="1.5"/>
+                  <path d="M64 25a8 8 0 0 1 8-8h35l22 22v60a8 8 0 0 1-8 8H72a8 8 0 0 1-8-8z" fill="white" stroke="#9e7be9" stroke-width="1.5"/>
+                  <path d="M107 17v15a7 7 0 0 0 7 7h15" fill="#efe8ff" stroke="#9e7be9" stroke-width="1.5"/>
+                  <path d="M78 78h37m-37 9h25" stroke="#dbcef6" stroke-width="2.5" stroke-linecap="round"/>
+                  <rect x="77" y="49" width="39" height="21" rx="4" fill="#7854ce"/>
+                  <text x="96.5" y="63" fill="white" text-anchor="middle" font-size="10" font-weight="750" font-family="system-ui, sans-serif">PDF</text>
+                  <circle cx="128" cy="96" r="15" fill="#f6f1ff" stroke="white" stroke-width="3"/>
+                  <path d="M128 102V90m-4 4 4-4 4 4" stroke="#7854ce" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="eyebrow">YOUR PDF WORKSPACE</div>
+              <h1>Edit PDFs in your browser</h1>
+              <p>Combine files, organize pages, and make changes<br class="wide-break"> right on the page.</p>
+              <div class="drop-zone" id="drop-zone">
+                <span class="drop-icon" data-icon="upload"></span>
+                <strong>Drag and drop PDFs here</strong>
+                <span class="drop-detail">Import one or more files to get started.</span>
+                <button type="button" class="button primary" id="choose-files"><span data-icon="plus"></span>Choose PDF files</button>
+              </div>
+              <div class="welcome-actions">
+                <button type="button" class="text-button" id="sample"><span data-icon="sparkles"></span>Try a sample</button>
+                <span aria-hidden="true">·</span>
+                <button type="button" class="text-button" id="start-blank">Start with a blank page</button>
+              </div>
+            </div>
+            <div class="paper-stage" id="paper-stage" hidden>
+              <div class="paper" id="paper">
+                <canvas id="page-canvas" aria-label="PDF preview"></canvas>
+                <svg id="page-overlay" class="page-overlay" xmlns="http://www.w3.org/2000/svg" aria-label="Page edits"></svg>
+              </div>
+            </div>
+            <div class="drop-screen" id="drop-screen" hidden><span data-icon="upload"></span>Drop PDFs to add their pages</div>
+          </div>
+          <div class="status-bar">
+            <div class="page-navigation">
+              <button type="button" class="icon-button small" id="previous-page" title="Previous page" aria-label="Previous page" data-icon="left" disabled></button>
+              <span id="page-position">No pages</span>
+              <button type="button" class="icon-button small" id="next-page" title="Next page" aria-label="Next page" data-icon="right" disabled></button>
+            </div>
+            <div class="zoom">
+              <button type="button" class="icon-button small" id="zoom-out" title="Zoom out" aria-label="Zoom out" data-icon="minus" disabled></button>
+              <button type="button" class="text-button zoom-value" id="zoom-value" title="Reset zoom" aria-label="Reset zoom" disabled>100%</button>
+              <button type="button" class="icon-button small" id="zoom-in" title="Zoom in" aria-label="Zoom in" data-icon="plus" disabled></button>
+              <span class="zoom-divider"></span>
+              <button type="button" class="icon-button small" id="fit-page" title="Fit page to view" aria-label="Fit page to view" data-icon="fit" disabled></button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="inspector" aria-label="Editing properties">
+          <div class="panel-heading"><h2>Properties</h2></div>
+          <div id="properties" class="properties"></div>
+          <div class="privacy">
+            <span class="privacy-icon" data-icon="lock"></span>
+            <div><strong>Private by design</strong><p>Files stay in your browser and are never uploaded.</p></div>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <input id="pdf-input" type="file" accept=".pdf,application/pdf" multiple hidden>
+    <input id="image-input" type="file" accept="image/png,image/jpeg" hidden>
+    <div id="notice" role="status" class="notice" hidden></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
